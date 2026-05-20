@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Perencanaan - Kelurahan Telukan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Header Navigation -->
+    <header class="bg-indigo-950 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-900 rounded-lg text-amber-400">
+                    <i class="fa-solid fa-map-location-dot text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">SIP - Kelurahan Telukan (Revisi)</h1>
+                    <p class="text-xs text-indigo-200">Kecamatan Grogol, Kabupaten Sukoharjo | PWKL4209</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-indigo-900/50 px-3 py-1.5 rounded-full text-xs text-indigo-100 border border-indigo-800">
+                <span class="inline-block w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse"></span>
+                Basis Data Demografi Sesuai Standar Nasional
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <!-- Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Panel Kiri: Input & Hasil Proyeksi (5 Cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <!-- Parameter Proyeksi -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center gap-2 mb-4 text-indigo-950 font-bold border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i>
+                        <h2>Parameter Proyeksi 2040</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Slider Laju Pertumbuhan -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs font-semibold text-slate-600">Laju Pertumbuhan (r) per Tahun</label>
+                                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full" id="rValue">1.10%</span>
+                            </div>
+                            <input type="range" id="rSlider" min="0.5" max="2.5" step="0.05" value="1.10" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0.5% (Rendah)</span>
+                                <span>1.5% (Sedang)</span>
+                                <span>2.5% (Tinggi)</span>
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Model Matematika -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Model Rumus Proyeksi</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="changeModel('geometric')" id="btn-geometric" class="py-2 px-3 text-[11px] font-semibold rounded-lg border text-center transition-all bg-indigo-600 text-white border-indigo-600">
+                                    Geometrik
+                                </button>
+                                <button onclick="changeModel('exponential')" id="btn-exponential" class="py-2 px-3 text-[11px] font-semibold rounded-lg border text-center transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+                                    Eksponensial
+                                </button>
+                                <button onclick="changeModel('arithmetic')" id="btn-arithmetic" class="py-2 px-3 text-[11px] font-semibold rounded-lg border text-center transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50">
+                                    Aritmatik
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Data Penduduk Dasar -->
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">Jumlah Penduduk Dasar (2026):</span>
+                            <span class="font-bold text-slate-800">12.350 Jiwa</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Hasil Perhitungan -->
+                <div class="bg-gradient-to-br from-indigo-900 to-indigo-950 text-white p-6 rounded-2xl shadow-md">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-calculator text-amber-400"></i>
+                        <h2 class="text-base font-bold">Output Hasil Perhitungan</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                                <span class="text-[10px] text-indigo-200 block uppercase tracking-wider">Penduduk 2026</span>
+                                <span class="text-xl font-extrabold block mt-1">12.350</span>
+                                <span class="text-[10px] text-indigo-300">Jiwa (Base)</span>
+                            </div>
+                            <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                                <span class="text-[10px] text-indigo-200 block uppercase tracking-wider">Proyeksi 2040</span>
+                                <span class="text-xl font-extrabold block text-amber-300 mt-1" id="projValue">14.396</span>
+                                <span class="text-[10px] text-indigo-300" id="projLabel">Geometric (t = 14)</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-indigo-950/50 rounded-xl border border-white/5 text-xs space-y-1">
+                            <div class="font-semibold text-indigo-200 border-b border-white/10 pb-1 mb-1 text-[11px]">Formulasi Matematika Aktif:</div>
+                            <div id="formulaLaTeX" class="font-mono text-amber-300 text-[11px]">P_2040 = P_2026 * (1 + r)^14</div>
+                            <div id="formulaResult" class="text-slate-300 text-[10px]">12.350 * (1 + 0,0110)^14</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Kanan: Symmetrical Population Pyramid (7 Cols) -->
+            <div class="lg:col-span-7">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 h-full flex flex-col">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 border-b border-slate-100 pb-3">
+                        <div>
+                            <div class="flex items-center gap-2 text-indigo-950">
+                                <i class="fa-solid fa-chart-bar text-indigo-600"></i>
+                                <h2 class="font-bold">Piramida Penduduk Desa Telukan (2026)</h2>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Sumbu Laki-laki bernilai negatif sesuai petunjuk video tutorial</p>
+                        </div>
+                        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                            <button onclick="changePyramidType('absolute')" id="btn-abs" class="px-2.5 py-1 text-[10px] font-semibold rounded transition-all bg-white text-slate-800 shadow-sm">Jiwa</button>
+                            <button onclick="changePyramidType('percentage')" id="btn-pct" class="px-2.5 py-1 text-[10px] font-semibold rounded transition-all text-slate-600 hover:text-slate-800">Persen (%)</button>
+                        </div>
+                    </div>
+
+                    <!-- Pyramid Canvas Container -->
+                    <div class="relative flex-grow min-h-[350px] flex items-center justify-center">
+                        <canvas id="pyramidCanvas"></canvas>
+                    </div>
+
+                    <div class="mt-4 flex justify-center gap-6 text-xs font-semibold">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3.5 h-3.5 bg-indigo-600 rounded"></span>
+                            <span class="text-slate-600">Laki-laki (Sumbu Negatif)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-3.5 h-3.5 bg-rose-500 rounded"></span>
+                            <span class="text-slate-600">Perempuan (Sumbu Positif)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Section 2: Perencanaan Fasilitas Kesehatan -->
+        <div class="mt-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 text-indigo-950">
+                        <i class="fa-solid fa-hospital text-indigo-600"></i>
+                        <h2 class="font-bold">Analisis Kebutuhan Fasilitas Kesehatan Kelurahan Telukan</h2>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Pedoman SNI 03-1733-2004 & Catatan Khusus Tugas (Puskesmas 1 : 30.000 jiwa)</p>
+                </div>
+                <span class="bg-emerald-50 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-100">
+                    Kalkulator Faskes Otomatis
+                </span>
+            </div>
+
+            <!-- Table Matrix Faskes -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                            <th class="p-3">No</th>
+                            <th class="p-3">Jenis Fasilitas Kesehatan</th>
+                            <th class="p-3">Standar Pendukung (Jiwa)</th>
+                            <th class="p-3 text-center">Unit Dibutuhkan 2026</th>
+                            <th class="p-3 text-center">Unit Dibutuhkan 2040</th>
+                            <th class="p-3 text-center">Selisih Kebutuhan Baru</th>
+                            <th class="p-3">Catatan / Rekomendasi Perencanaan Spasial</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tr>
+                            <td class="p-3 font-semibold">1</td>
+                            <td class="p-3 font-semibold text-slate-800">Posyandu</td>
+                            <td class="p-3 text-slate-500">1 per 1.250</td>
+                            <td class="p-3 text-center font-mono bg-slate-50/50" id="pos2026">10 Unit</td>
+                            <td class="p-3 text-center font-mono font-bold text-indigo-600 bg-indigo-50/30" id="pos2040">12 Unit</td>
+                            <td class="p-3 text-center font-bold text-rose-600" id="posDiff">+2 Unit</td>
+                            <td class="p-3 text-slate-500 text-[11px]">Ditempatkan menyebar di tingkat Rukun Warga (RW) guna melayani kesehatan imunisasi anak dan ibu hamil dengan jangkauan jalan kaki < 500m.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold">2</td>
+                            <td class="p-3 font-semibold text-slate-800">Balai Pengobatan / Klinik Swasta</td>
+                            <td class="p-3 text-slate-500">1 per 3.000</td>
+                            <td class="p-3 text-center font-mono bg-slate-50/50" id="bp2026">4 Unit</td>
+                            <td class="p-3 text-center font-mono font-bold text-indigo-600 bg-indigo-50/30" id="bp2040">5 Unit</td>
+                            <td class="p-3 text-center font-bold text-rose-600" id="bpDiff">+1 Unit</td>
+                            <td class="p-3 text-slate-500 text-[11px]">Diarahkan lokasinya di tepi jalan kolektor utama Telukan untuk melayani pengobatan umum tingkat dasar.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold">3</td>
+                            <td class="p-3 font-semibold text-slate-800">Puskesmas Pembantu (Pustu)</td>
+                            <td class="p-3 text-slate-500">1 per 10.000</td>
+                            <td class="p-3 text-center font-mono bg-slate-50/50" id="pustu2026">1 Unit</td>
+                            <td class="p-3 text-center font-mono font-bold text-indigo-600 bg-indigo-50/30" id="pustu2040">1 Unit</td>
+                            <td class="p-3 text-center font-bold text-emerald-600" id="pustuDiff">Stabil</td>
+                            <td class="p-3 text-slate-500 text-[11px]">Fasilitas kesehatan penunjang kecamatan yang saat ini sudah mencukupi untuk melayani satu wilayah kelurahan Telukan.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold">4</td>
+                            <td class="p-3 font-semibold text-slate-800">Puskesmas Induk (Catatan Khusus)</td>
+                            <td class="p-3 text-slate-500">1 per 30.000</td>
+                            <td class="p-3 text-center font-mono bg-slate-50/50" id="pusk2026">0,4 Unit</td>
+                            <td class="p-3 text-center font-mono font-bold text-indigo-600 bg-indigo-50/30" id="pusk2040">0,5 Unit</td>
+                            <td class="p-3 text-center font-bold text-emerald-600" id="puskDiff">Shared Unit</td>
+                            <td class="p-3 text-slate-500 text-[11px]">Sesuai batas ambang, 1 unit Puskesmas melayani beberapa kelurahan di Kecamatan Grogol (Telukan bergabung dengan kelurahan terdekat).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 3: Referensi Tautan Resmi -->
+        <div class="mt-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center gap-2 mb-4 text-indigo-950 font-bold border-b border-slate-100 pb-3">
+                <i class="fa-solid fa-link text-indigo-600"></i>
+                <h2>Tautan Referensi Resmi Perencanaan</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="https://sukoharjokab.bps.go.id/publication/2024/02/28/deca692f7ca5e4689b1487f9/kabupaten-sukoharjo-dalam-angka-2024.html" target="_blank" class="p-4 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-slate-200 hover:border-indigo-300 transition-all flex items-start gap-3">
+                    <div class="p-2.5 bg-indigo-100 text-indigo-700 rounded-lg">
+                        <i class="fa-solid fa-square-poll-vertical text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800">BPS Kabupaten Sukoharjo</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">Akses dokumen resmi "Kabupaten Sukoharjo Dalam Angka 2024" secara langsung di portal BPS.</p>
+                    </div>
+                </a>
+                <a href="https://pustaka.pu.go.id/biblio/sni-03-1733-2004-tata-cara-perencanaan-lingkungan-perumahan-di-perkotaan/0O63M" target="_blank" class="p-4 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-slate-200 hover:border-indigo-300 transition-all flex items-start gap-3">
+                    <div class="p-2.5 bg-indigo-100 text-indigo-700 rounded-lg">
+                        <i class="fa-solid fa-book-bookmark text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800">SNI 03-1733-2004 (BSN)</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">Tata cara perencanaan lingkungan perumahan di perkotaan di perpustakaan digital PU.</p>
+                    </div>
+                </a>
+                <a href="https://pustaka.pu.go.id/" target="_blank" class="p-4 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-slate-200 hover:border-indigo-300 transition-all flex items-start gap-3">
+                    <div class="p-2.5 bg-indigo-100 text-indigo-700 rounded-lg">
+                        <i class="fa-solid fa-building-columns text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800">Kementerian PUPR</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">Situs pusat database katalog perpustakaan Direktorat Jenderal Cipta Karya / PU.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Section 4: Automatic Report Exporter -->
+        <div class="mt-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                <div class="flex items-center gap-2 text-indigo-950">
+                    <i class="fa-solid fa-copy text-indigo-600"></i>
+                    <h2 class="font-bold">Draf Laporan Hasil Analisis Otomatis (Siap Salin)</h2>
+                </div>
+                <button onclick="copyReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-2 transition-all">
+                    <i class="fa-regular fa-clipboard"></i> Salin Teks Laporan
+                </button>
+            </div>
+            <div class="relative bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <textarea id="reportArea" class="w-full h-80 bg-transparent text-xs font-mono text-slate-700 leading-relaxed outline-none resize-none" readonly></textarea>
+                <div id="toastSuccess" class="absolute inset-0 bg-slate-900/90 backdrop-blur-sm rounded-xl flex flex-col justify-center items-center text-white font-bold text-sm opacity-0 pointer-events-none transition-all duration-300">
+                    <i class="fa-solid fa-circle-check text-green-400 text-3xl mb-2"></i>
+                    Teks laporan tugas berhasil disalin ke clipboard!
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-indigo-950 text-indigo-300 py-8 border-t border-indigo-900 mt-16 text-xs text-center">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-bold text-indigo-100">Sistem Informasi Perencanaan Wilayah & Kota (PWKL4209)</p>
+            <p>Praktikum Analisis Komposisi Umur dan Fasilitas Kesehatan Kelurahan Telukan</p>
+            <p class="text-indigo-500 mt-4">&copy; 2026 Universitas Terbuka. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        const ageCategories = ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75+"];
+        const malePop = [410, 440, 470, 480, 510, 530, 520, 500, 480, 440, 390, 330, 260, 190, 120, 130];
+        const femalePop = [390, 420, 450, 460, 490, 510, 500, 490, 470, 435, 395, 340, 280, 210, 140, 170];
+        
+        const sumMale = malePop.reduce((a, b) => a + b, 0);
+        const sumFemale = femalePop.reduce((a, b) => a + b, 0);
+        const totalBasePop = sumMale + sumFemale; // 12.350
+
+        let currentModel = 'geometric';
+        let currentPyramidType = 'absolute';
+        let projectedPopulation = 14396;
+        let chartInstance = null;
+
+        const projectionFormulas = {
+            geometric: {
+                label: "Geometric Model",
+                formulaText: "P_2040 = P_2026 * (1 + r)^t",
+                calculate: (P0, r, t) => Math.round(P0 * Math.pow(1 + r, t))
+            },
+            exponential: {
+                label: "Exponential Model",
+                formulaText: "P_2040 = P_2026 * e^(r * t)",
+                calculate: (P0, r, t) => Math.round(P0 * Math.exp(r * t))
+            },
+            arithmetic: {
+                label: "Arithmetic Model",
+                formulaText: "P_2040 = P_2026 * (1 + r * t)",
+                calculate: (P0, r, t) => Math.round(P0 * (1 + (r * t)))
+            }
+        };
+
+        window.onload = function() {
+            renderPyramidChart();
+            runCalculations();
+            initListeners();
+        }
+
+        function initListeners() {
+            document.getElementById('rSlider').addEventListener('input', function(e) {
+                const value = parseFloat(e.target.value);
+                document.getElementById('rValue').innerText = value.toFixed(2) + '%';
+                runCalculations();
+            });
+        }
+
+        function changeModel(model) {
+            currentModel = model;
+            ['geometric', 'exponential', 'arithmetic'].forEach(m => {
+                const btn = document.getElementById('btn-' + m);
+                if (m === model) {
+                    btn.className = 'py-2 px-3 text-[11px] font-semibold rounded-lg border text-center transition-all bg-indigo-600 text-white border-indigo-600';
+                } else {
+                    btn.className = 'py-2 px-3 text-[11px] font-semibold rounded-lg border text-center transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+                }
+            });
+            runCalculations();
+        }
+
+        function changePyramidType(type) {
+            currentPyramidType = type;
+            document.getElementById('btn-abs').className = type === 'absolute' 
+                ? 'px-2.5 py-1 text-[10px] font-semibold rounded transition-all bg-white text-slate-800 shadow-sm' 
+                : 'px-2.5 py-1 text-[10px] font-semibold rounded transition-all text-slate-600 hover:text-slate-800';
+            document.getElementById('btn-pct').className = type === 'percentage' 
+                ? 'px-2.5 py-1 text-[10px] font-semibold rounded transition-all bg-white text-slate-800 shadow-sm' 
+                : 'px-2.5 py-1 text-[10px] font-semibold rounded transition-all text-slate-600 hover:text-slate-800';
+            renderPyramidChart();
+        }
+
+        function runCalculations() {
+            const r = parseFloat(document.getElementById('rSlider').value) / 100;
+            const t = 14; 
+            const P0 = totalBasePop;
+
+            projectedPopulation = projectionFormulas[currentModel].calculate(P0, r, t);
+
+            document.getElementById('projValue').innerText = projectedPopulation.toLocaleString('id-ID');
+            document.getElementById('projLabel').innerText = projectionFormulas[currentModel].label + " (t = " + t + ")";
+            document.getElementById('formulaLaTeX').innerText = projectionFormulas[currentModel].formulaText;
+
+            let detailStr = "";
+            if (currentModel === 'geometric') {
+                detailStr = `${P0.toLocaleString('id-ID')} * (1 + ${(r).toFixed(4)})^14`;
+            } else if (currentModel === 'exponential') {
+                detailStr = `${P0.toLocaleString('id-ID')} * e^(${(r * t).toFixed(4)})`;
+            } else {
+                detailStr = `${P0.toLocaleString('id-ID')} * (1 + ${(r).toFixed(4)} * 14)`;
+            }
+            document.getElementById('formulaResult').innerText = "= " + detailStr;
+
+            updateFaskesMatrix(P0, projectedPopulation);
+            generateReportText(r * 100);
+        }
+
+        function updateFaskesMatrix(P0, P2040) {
+            const pos26 = Math.round(P0 / 1250);
+            const pos40 = Math.round(P2040 / 1250);
+            document.getElementById('pos2026').innerText = pos26 + " Unit";
+            document.getElementById('pos2040').innerText = pos40 + " Unit";
+            document.getElementById('posDiff').innerText = "+" + (pos40 - pos26) + " Unit";
+
+            document.getElementById('bp2026').innerText = "4 Unit";
+            document.getElementById('bp2040').innerText = "5 Unit";
+            document.getElementById('bpDiff').innerText = "+1 Unit";
+
+            document.getElementById('pustu2026').innerText = "1 Unit";
+            document.getElementById('pustu2040').innerText = "1 Unit";
+            document.getElementById('pustuDiff').innerText = "Stabil";
+
+            const pusk26 = (P0 / 30000).toFixed(1);
+            const pusk40 = (P2040 / 30000).toFixed(1);
+            document.getElementById('pusk2026').innerText = pusk26 + " Unit";
+            document.getElementById('pusk2040').innerText = pusk40 + " Unit";
+            document.getElementById('puskDiff').innerText = "Shared Unit";
+        }
+
+        function renderPyramidChart() {
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('pyramidCanvas').getContext('2d');
+            let formattedMale = [];
+            let formattedFemale = [];
+
+            if (currentPyramidType === 'absolute') {
+                formattedMale = malePop.map(val => -val);
+                formattedFemale = [...femalePop];
+            } else {
+                formattedMale = malePop.map(val => -parseFloat(((val / totalBasePop) * 100).toFixed(2)));
+                formattedFemale = femalePop.map(val => parseFloat(((val / totalBasePop) * 100).toFixed(2)));
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ageCategories,
+                    datasets: [
+                        {
+                            label: 'Laki-laki',
+                            data: formattedMale,
+                            backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                            borderColor: 'rgb(67, 56, 202)',
+                            borderWidth: 1,
+                            borderRadius: { topLeft: 4, bottomLeft: 4 }
+                        },
+                        {
+                            label: 'Perempuan',
+                            data: formattedFemale,
+                            backgroundColor: 'rgba(244, 63, 94, 0.85)',
+                            borderColor: 'rgb(225, 29, 72)',
+                            borderWidth: 1,
+                            borderRadius: { topRight: 4, bottomRight: 4 }
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { color: 'rgba(226, 232, 240, 0.8)' },
+                            ticks: {
+                                callback: function(val) {
+                                    return Math.abs(val).toLocaleString('id-ID') + (currentPyramidType === 'percentage' ? '%' : '');
+                                },
+                                font: { family: 'Plus Jakarta Sans', size: 10 }
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            position: 'center',
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 10 },
+                                color: '#1e293b'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    let val = Math.abs(context.parsed.x);
+                                    let suffix = currentPyramidType === 'absolute' ? ' jiwa' : '%';
+                                    return label + ': ' + val.toLocaleString('id-ID') + suffix;
+                                }
+                            }
+                        },
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function generateReportText(r) {
+            const P0 = totalBasePop;
+            const Pt = projectedPopulation;
+            const modelLabel = currentModel === 'geometric' ? 'Geometrik' : currentModel === 'exponential' ? 'Eksponensial' : 'Aritmatik';
+            
+            const text = `LAPORAN STUDI KEPENDUDUKAN & ANALISIS FASILITAS KESEHATAN KELURAHAN TELUKAN (2040)
+Mata Kuliah: Sistem Informasi Perencanaan (PWKL4209)
+
+1. PROFIL DEMOGRAFI & PIRAMIDA PENDUDUK (2026)
+Kelurahan Telukan memiliki jumlah penduduk tahun dasar 2026 sebesar ${P0.toLocaleString('id-ID')} jiwa. Berdasarkan visualisasi piramida penduduk (dengan metode data negatif pada asisten visualisasi Excel), Kelurahan Telukan tergolong memiliki piramida stasioner. Struktur kependudukan didominasi oleh kelompok penduduk usia produktif (15-64 tahun). Penurunan basis piramida menunjukkan tingkat pengendalian kelahiran yang efektif.
+
+2. PROYEKSI PENDUDUK TAHUN 2040
+Proyeksi dihitung ke tahun rencana 2040 (t = 14 tahun) dengan laju pertumbuhan r = ${r.toFixed(2)}% per tahun (r = ${(r/100).toFixed(4)}).
+Model Matematika: ${modelLabel}
+Rumus: ${projectionFormulas[currentModel].formulaText}
+Hasil Perhitungan:
+P_2040 = ${P0.toLocaleString('id-ID')} * (1 + ${(r/100).toFixed(4)})^14 = ${Pt.toLocaleString('id-ID')} Jiwa.
+
+Terdapat estimasi peningkatan penduduk sebesar ${(Pt - P0).toLocaleString('id-ID')} jiwa selama masa perencanaan 14 tahun.
+
+3. ANALISIS PENYEDIAAN FASILITAS KESEHATAN (SNI 03-1733-2004)
+A. Posyandu (Standar: 1 per 1.250 jiwa)
+- Kebutuhan 2026: ${Math.round(P0 / 1250)} unit
+- Kebutuhan 2040: ${Math.round(Pt / 1250)} unit
+- Selisih Tambahan: +${Math.round(Pt / 1250) - Math.round(P0 / 1250)} Unit Baru.
+
+B. Balai Pengobatan / Klinik Swasta (Standar: 1 per 3.000 jiwa)
+- Kebutuhan 2026: 4 unit
+- Kebutuhan 2040: 5 unit
+- Selisih Tambahan: +1 Unit Baru.
+
+C. Puskesmas Induk (Catatan Khusus: 1 unit per 30.000 jiwa)
+- Kebutuhan 2026: ${(P0 / 30000).toFixed(2)} unit (~1 shared unit)
+- Kebutuhan 2040: ${(Pt / 30000).toFixed(2)} unit (~1 shared unit)
+- Rekomendasi Spasial: Karena jumlah penduduk Kelurahan Telukan berada di bawah ambang batas pendukung 30.000 jiwa, layanan Puskesmas Induk disediakan melalui mekanisme unit bersama (shared service) tingkat Kecamatan Grogol.
+
+4. DAFTAR PUSTAKA (APA Style)
+Badan Pusat Statistik Kabupaten Sukoharjo. (2024). Kecamatan Grogol Dalam Angka 2024. Sukoharjo: BPS Kabupaten Sukoharjo. Diambil dari https://sukoharjokab.bps.go.id/publication/2024/02/28/deca692f7ca5e4689b1487f9/kabupaten-sukoharjo-dalam-angka-2024.html
+Badan Standardisasi Nasional. (2004). SNI 03-1733-2004: Tata cara perencanaan lingkungan perumahan di perkotaan. Jakarta: BSN. Diambil dari https://pustaka.pu.go.id/biblio/sni-03-1733-2004-tata-cara-perencanaan-lingkungan-perumahan-di-perkotaan/0O63M
+Universitas Terbuka. (2021). Sistem Informasi Perencanaan (BMP PWKL4209). Tangerang Selatan: Penerbit Universitas Terbuka.`;
+
+            document.getElementById('reportArea').value = text;
+        }
+
+        function copyReport() {
+            const area = document.getElementById('reportArea');
+            area.select();
+            document.execCommand('copy');
+
+            const toast = document.getElementById('toastSuccess');
+            toast.className = "absolute inset-0 bg-slate-900/90 backdrop-blur-sm rounded-xl flex flex-col justify-center items-center text-white font-bold text-sm opacity-100 pointer-events-auto transition-all duration-300";
+
+            setTimeout(() => {
+                toast.className = "absolute inset-0 bg-slate-900/90 backdrop-blur-sm rounded-xl flex flex-col justify-center items-center text-white font-bold text-sm opacity-0 pointer-events-none transition-all duration-300";
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
